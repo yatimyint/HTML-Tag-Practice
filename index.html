@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Web OS: The Final 15</title>
+    <style>
+        :root { --accent: #00cec9; --dark: #2d3436; --light: #dfe6e9; --gold: #fdcb6e; }
+        body { font-family: 'Courier New', Courier, monospace; background: #1e272e; display: flex; justify-content: center; padding: 20px; color: #55efc4; }
+        .monitor { background: #000; width: 850px; border: 12px solid #4b4b4b; border-radius: 15px; padding: 30px; box-shadow: 0 0 50px rgba(0,0,0,0.9); }
+        .header { border-bottom: 2px solid #55efc4; padding-bottom: 10px; margin-bottom: 20px; display: flex; justify-content: space-between; font-weight: bold; }
+        .client-card { background: #2d3436; padding: 15px; border-radius: 8px; border-left: 6px solid #a29bfe; margin-bottom: 20px; font-size: 0.9em; }
+        .code-box { background: #161b22; padding: 25px; border-radius: 5px; color: #fab1a0; font-size: 1.1em; line-height: 1.8; border: 1px solid #30363d; }
+        .tag-in { background: #000; border: 1px solid var(--accent); color: var(--accent); width: 85px; font-family: inherit; font-size: 1em; text-align: center; }
+        .btn { background: var(--accent); color: #000; border: none; padding: 15px; width: 100%; font-weight: bold; cursor: pointer; margin-top: 20px; font-family: inherit; }
+        .btn:hover { background: #81ecec; }
+        .progress-bar { height: 8px; background: #333; margin-top: 10px; border-radius: 4px; overflow: hidden; }
+        #progress-fill { height: 100%; background: #a29bfe; width: 0%; transition: 0.4s; }
+        #feedback { color: #ff7675; text-align: center; margin-top: 15px; font-weight: bold; min-height: 20px; }
+        .victory-screen { text-align: center; color: var(--gold); }
+    </style>
+</head>
+<body>
+
+<div class="monitor">
+    <div class="header">
+        <span>ULTRA_CORE_REPAIR v4.0</span>
+        <span id="lvl-num">QUEST: 01/15</span>
+    </div>
+    <div class="progress-bar"><div id="progress-fill"></div></div>
+
+    <div id="quest-container"></div>
+    <div id="feedback"></div>
+</div>
+
+<script>
+    const quests = [
+        { id: 1, client: "Newsroom Nick", issue: "The very first tag of my article title is gone!", code: "&lt;[IN]&gt; Breaking News &lt;/h1&gt;", ans: "h1" },
+        { id: 2, client: "Bio Bob", issue: "I need to put my life story in a paragraph tag.", code: "&lt;[IN]&gt; I was born in 1995... &lt;/p&gt;", ans: "p" },
+        { id: 3, client: "Link Lady", issue: "My link is missing the tag that goes with 'href'.", code: "&lt;[IN] href='home.html'&gt; Go Home &lt;/a&gt;", ans: "a" },
+        { id: 4, client: "Boxy Ben", issue: "I need a generic division box to hold my profile info.", code: "&lt;[IN]&gt; [Profile Data] &lt;/div&gt;", ans: "div" },
+        { id: 5, client: "Photo Phil", issue: "I have the source 'cat.jpg', but what is the tag name?", code: "&lt;[IN] src='cat.jpg'&gt;", ans: "img" },
+        { id: 6, client: "List Lily", issue: "My bullet points need their unordered list container!", code: "&lt;[IN]&gt; &lt;li&gt;Item 1&lt;/li&gt; &lt;/ul&gt;", ans: "ul" },
+        { id: 7, client: "Header Helen", issue: "My closing tag for the main title is missing.", code: "&lt;h1&gt; Hello World &lt;/[IN]&gt;", ans: "h1" },
+        { id: 8, client: "Paragraph Pete", issue: "The opening tag for my text description is lost.", code: "&lt;[IN]&gt; This is a cool site. &lt;/p&gt;", ans: "p" },
+        { id: 9, client: "Div Dan", issue: "I forgot how to close my division box!", code: "&lt;div&gt; My Content &lt;/[IN]&gt;", ans: "div" },
+        { id: 10, client: "Anchor Alex", issue: "What tag do we use to 'anchor' a link to a URL?", code: "&lt;[IN] href='t.co'&gt; Twitter &lt;/a&gt;", ans: "a" },
+        { id: 11, client: "Gallery Gal", issue: "Another image! What tag represents a picture?", code: "&lt;[IN] src='logo.png'&gt;", ans: "img" },
+        { id: 12, client: "Bullet Bill", issue: "I see a &lt;li&gt;, so what must the parent container be?", code: "&lt;[IN]&gt; &lt;li&gt;Apples&lt;/li&gt; &lt;/ul&gt;", ans: "ul" },
+        { id: 13, client: "Main Mike", issue: "Every page needs one big title at the top.", code: "&lt;[IN]&gt; Welcome &lt;/h1&gt;", ans: "h1" },
+        { id: 14, client: "Section Sam", issue: "I need a box to separate the footer from the header.", code: "&lt;[IN]&gt; [Footer Content] &lt;/div&gt;", ans: "div" },
+        { id: 15, client: "Final Fran", issue: "The very last one! Finish this link tag.", code: "&lt;a href='end.html'&gt; Exit Game &lt;/[IN]&gt;", ans: "a" }
+    ];
+
+    let currentQuest = 0;
+
+    function loadQuest() {
+        if (currentQuest >= quests.length) {
+            showVictory();
+            return;
+        }
+        const q = quests[currentQuest];
+        document.getElementById('lvl-num').innerText = `QUEST: ${String(q.id).padStart(2, '0')}/15`;
+        document.getElementById('progress-fill').style.width = `${(q.id / 15) * 100}%`;
+        
+        const html = `
+            <div class="client-card">
+                <strong>CLIENT:</strong> ${q.client}<br>
+                <strong>TASK:</strong> ${q.issue}
+            </div>
+            <div class="code-box">
+                ${q.code.replace('[IN]', `<input type="text" id="user-input" class="tag-in" autocomplete="off">`)}
+            </div>
+            <button class="btn" onclick="checkAnswer()">PATCH SYSTEM</button>
+        `;
+        document.getElementById('quest-container').innerHTML = html;
+        document.getElementById('feedback').innerText = "";
+        document.getElementById('user-input').focus();
+        
+        document.getElementById('user-input').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') checkAnswer();
+        });
+    }
+
+    function checkAnswer() {
+        const input = document.getElementById('user-input').value.toLowerCase().trim();
+        if (input === quests[currentQuest].ans) {
+            currentQuest++;
+            loadQuest();
+        } else {
+            document.getElementById('feedback').innerText = "FATAL ERROR: Incompatible Tag!";
+        }
+    }
+
+    function showVictory() {
+        document.getElementById('quest-container').innerHTML = `
+            <div class="victory-screen">
+                <h1>MASTER ARCHITECT STATUS ATTAINED</h1>
+                <p>15/15 Quests Cleared. Core tags (h1, p, div, a, img, ul) are fully restored.</p>
+                <button class="btn" onclick="location.reload()">REBOOT PROTOCOL</button>
+            </div>
+        `;
+        document.getElementById('lvl-num').innerText = "STATUS: LEGENDARY";
+    }
+
+    loadQuest();
+</script>
+</body>
+</html>
